@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuestPulse — O'zbek tilidagi sharhlar tahlili & Biznes Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">GP</div>
+        <div>
+          <div class="brand-name">GuestPulse</div>
+          <div class="brand-sub">Uzbek Sentiment AI</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Biznes Analitika</span>
+        </button>
+        <button class="nav-item" data-tab="live">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Jonli Tahlil &amp; CSV</span>
+        </button>
+        <button class="nav-item" data-tab="reviews">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Sharhlar Bazasi</span>
+        </button>
+        <button class="nav-item" data-tab="model">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          <span>ML Model Hisoboti</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-pill">
+          <span class="dot-live"></span>
+          <span id="sidebar-model-name">Model yuklanmoqda...</span>
+        </div>
+        <div class="sidebar-note">Do'kon va restoranlar uchun o'zbekcha NLP tizimi</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Biznes Analitika</h1>
+          <p class="subtitle">Mijozlar kayfiyati, asosiy muammo nuqtalari va real vaqtda sentiment klassifikatsiyasi</p>
+        </div>
+        <div class="topbar-controls">
+          <label class="filter-label" for="category-filter">Soha:</label>
+          <select id="category-filter" class="select-input">
+            <option value="all">Barchasi (Do'kon + Restoran)</option>
+            <option value="Restoran">Restoran</option>
+            <option value="Do'kon">Do'kon</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Jami sharhlar</div>
+            <div class="kpi-value" id="kpi-total">—</div>
+            <div class="kpi-meta" id="kpi-rating">O'rtacha reyting: —</div>
+          </div>
+          <div class="kpi-card kpi-positive">
+            <div class="kpi-label">Ijobiy ulush</div>
+            <div class="kpi-value" id="kpi-positive">—</div>
+            <div class="kpi-meta">Mijozlar mamnunligi</div>
+          </div>
+          <div class="kpi-card kpi-neutral">
+            <div class="kpi-label">Neytral ulush</div>
+            <div class="kpi-value" id="kpi-neutral">—</div>
+            <div class="kpi-meta">Yaxshilash mumkin bo'lgan holatlar</div>
+          </div>
+          <div class="kpi-card kpi-negative">
+            <div class="kpi-label">Salbiy ulush</div>
+            <div class="kpi-value" id="kpi-negative">—</div>
+            <div class="kpi-meta">Tezkor e'tibor talab qiladi</div>
+          </div>
+        </div>
+
+        <div class="charts-grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Oylik Sentiment Dinamikasi</h2>
+              <span class="badge">6 oylik trend</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Sentiment Taqsimoti</h2>
+              <span class="badge">3 sinf</span>
+            </div>
+            <div class="chart-box chart-box-sm">
+              <canvas id="distChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Aspektlar bo'yicha Tahlil (Nega maqtashadi / shikoyat qilishadi?)</h2>
+              <span class="badge">NLP Aspektlar</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="aspectChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Bizneslar Reytingi</h2>
+              <span class="badge">Top &amp; Past ko'rsatkichlar</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Biznes nomi</th>
+                    <th>Soha</th>
+                    <th>Sharhlar</th>
+                    <th>Ijobiy %</th>
+                    <th>Reyting</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE PREDICTOR & BATCH CSV -->
+      <section id="tab-live" class="tab-panel">
+        <div class="charts-grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Jonli O'zbekcha Sharh Tahlili</h2>
+              <span class="badge">Real-time ML</span>
+            </div>
+            <p class="card-desc">Do'kon yoki restoran haqida o'zbek tilida istalgan sharh yozing — model kayfiyatni va asosiy biznes aspektlarini aniqlaydi.</p>
+
+            <textarea id="live-input" class="textarea-input" rows="4" placeholder="Masalan: Ovqatlari juda mazali, lekin ofitsiant biroz kech keldi..."></textarea>
+
+            <div class="sample-chips">
+              <span class="chips-label">Namuna:</span>
+              <button class="chip-btn" data-sample="Osh va shashliklari juda mazali ekan, ofitsiantlar ham chaqqon ishladi!">Ijobiy (Lotin)</button>
+              <button class="chip-btn" data-sample="Овқатлари жуда мазали, хизмат аъло даражада!">Ijobiy (Kirill)</button>
+              <button class="chip-btn" data-sample="Kassada 25 daqiqa navbatda turdik, sotuvchi ham qo'pol muomala qildi.">Salbiy do'kon</button>
+              <button class="chip-btn" data-sample="Taomlari yomon emas, lekin narxlari biroz qimmatroq tuyuldi.">Neytral fikr</button>
+              <button class="chip-btn" data-sample="Ovqati unchalik mazali emas, yetkazib berish ham kechikdi.">Inkor (emas)</button>
+            </div>
+
+            <button id="predict-btn" class="btn-primary">Tahlil qilish</button>
+
+            <div id="predict-result" class="predict-result hidden">
+              <div class="result-top">
+                <div>
+                  <div class="result-label">Aniqlangan kayfiyat</div>
+                  <div id="res-sentiment-badge" class="sentiment-pill">—</div>
+                </div>
+                <div class="result-conf">
+                  <div class="result-label">Ishonchlilik</div>
+                  <div id="res-confidence" class="mono-val">—</div>
+                </div>
+              </div>
+
+              <div class="prob-bars">
+                <div class="prob-row">
+                  <span>Ijobiy</span>
+                  <div class="bar-track"><div id="bar-pos" class="bar-fill bar-pos"></div></div>
+                  <span id="val-pos" class="mono-val">0%</span>
+                </div>
+                <div class="prob-row">
+                  <span>Neytral</span>
+                  <div class="bar-track"><div id="bar-neu" class="bar-fill bar-neu"></div></div>
+                  <span id="val-neu" class="mono-val">0%</span>
+                </div>
+                <div class="prob-row">
+                  <span>Salbiy</span>
+                  <div class="bar-track"><div id="bar-neg" class="bar-fill bar-neg"></div></div>
+                  <span id="val-neg" class="mono-val">0%</span>
+                </div>
+              </div>
+
+              <div class="aspects-box">
+                <div class="result-label">Aniqlangan aspektlar:</div>
+                <div id="res-aspects" class="aspect-tags"></div>
+              </div>
+              <div class="norm-box">
+                <span class="result-label">Preprotsessing natijasi:</span>
+                <code id="res-normalized"></code>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Ommaviy Tahlil (CSV Yuklash)</h2>
+              <span class="badge">Batch Inference</span>
+            </div>
+            <p class="card-desc">Sharhlar ro'yxati jamlangan <code>.csv</code> faylni yuklang (<code>review_text</code> yoki <code>text</code> ustuni bilan). Tizim barcha sharhlarni avtomatik klassifikatsiya qiladi.</p>
+
+            <div class="upload-box">
+              <input type="file" id="csv-file-input" accept=".csv" />
+              <div class="upload-actions">
+                <button id="batch-btn" class="btn-secondary">CSV faylni tahlil qilish</button>
+                <button id="download-sample-csv" class="btn-outline" type="button">Namuna CSV yuklash</button>
+              </div>
+            </div>
+
+            <div id="batch-result" class="batch-result hidden">
+              <div class="batch-summary" id="batch-summary"></div>
+              <div class="table-wrap batch-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Sharh</th>
+                      <th>Kayfiyat</th>
+                      <th>Ishonch</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batch-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REVIEWS EXPLORER -->
+      <section id="tab-reviews" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Sharhlar Bazasi</h2>
+              <span class="subtitle" id="reviews-count-label"></span>
+            </div>
+            <div class="explorer-filters">
+              <select id="sentiment-filter" class="select-input">
+                <option value="all">Barcha kayfiyatlar</option>
+                <option value="positive">Ijobiy</option>
+                <option value="neutral">Neytral</option>
+                <option value="negative">Salbiy</option>
+              </select>
+              <input type="text" id="search-input" class="text-input" placeholder="Sharh yoki biznes nomi qidirish..." />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sana</th>
+                  <th>Biznes</th>
+                  <th>Soha</th>
+                  <th>Reyting</th>
+                  <th>Sharh matni</th>
+                  <th>Kayfiyat</th>
+                  <th>Aspektlar</th>
+                </tr>
+              </thead>
+              <tbody id="reviews-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ML MODEL EVALUATION -->
+      <section id="tab-model" class="tab-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Tanlangan Model</div>
+            <div class="kpi-value kpi-sm" id="m-best-name">—</div>
+            <div class="kpi-meta">Word + Char_wb TF-IDF</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Test Accuracy</div>
+            <div class="kpi-value" id="m-accuracy">—</div>
+            <div class="kpi-meta" id="m-split-info">80/20 stratified split</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Macro F1-Score</div>
+            <div class="kpi-value" id="m-macro-f1">—</div>
+            <div class="kpi-meta">3 sinf bo'yicha muvozanatli baho</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">5-Fold CV F1</div>
+            <div class="kpi-value" id="m-cv-f1">—</div>
+            <div class="kpi-meta">Cross-validation o'rtacha</div>
+          </div>
+        </div>
+
+        <div class="charts-grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Modellar Taqqoslash (Benchmark)</h2>
+              <span class="badge">4 ta algoritm</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>CV Macro F1</th>
+                    <th>Test Accuracy</th>
+                    <th>Test Macro F1</th>
+                  </tr>
+                </thead>
+                <tbody id="model-comp-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Confusion Matrix (Test To'plami)</h2>
+              <span class="badge">Haqiqiy vs Bashorat</span>
+            </div>
+            <div id="confusion-matrix-wrap" class="cm-wrap"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-header">
+            <h2>Sinflar bo'yicha Batafsil Metrikalar</h2>
+            <span class="badge">Precision / Recall / F1</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sinf</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>Support</th>
+                </tr>
+              </thead>
+              <tbody id="per-class-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-header">
+            <h2>Model Tushuntirish (Eng Ta'sirchan O'zbekcha So'zlar)</h2>
+            <span class="badge">Explainability (TF-IDF Weights)</span>
+          </div>
+          <div id="top-features-grid" class="features-grid-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

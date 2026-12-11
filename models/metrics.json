@@ -1,0 +1,210 @@
+{
+  "best_model": "Logistic Regression",
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "train_size": 528,
+  "test_size": 132,
+  "total_samples": 660,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "weighted_f1": 1.0,
+  "cv_macro_f1": 0.9962,
+  "per_class": {
+    "negative": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 44
+    },
+    "neutral": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 44
+    },
+    "positive": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 44
+    }
+  },
+  "confusion_matrix": [
+    [
+      44,
+      0,
+      0
+    ],
+    [
+      0,
+      44,
+      0
+    ],
+    [
+      0,
+      0,
+      44
+    ]
+  ],
+  "model_comparison": [
+    {
+      "model": "Logistic Regression",
+      "cv_macro_f1": 0.9962,
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0
+    },
+    {
+      "model": "Linear SVM (Calibrated)",
+      "cv_macro_f1": 0.9962,
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0
+    },
+    {
+      "model": "Multinomial Naive Bayes",
+      "cv_macro_f1": 0.9962,
+      "test_accuracy": 0.9924,
+      "test_macro_f1": 0.9924,
+      "test_weighted_f1": 0.9924
+    },
+    {
+      "model": "Random Forest",
+      "cv_macro_f1": 0.9867,
+      "test_accuracy": 0.9924,
+      "test_macro_f1": 0.9924,
+      "test_weighted_f1": 0.9924
+    }
+  ],
+  "top_features": {
+    "negative": [
+      {
+        "token": "yomon",
+        "weight": 0.804
+      },
+      {
+        "token": "25",
+        "weight": 0.641
+      },
+      {
+        "token": "daqiqa",
+        "weight": 0.641
+      },
+      {
+        "token": "25 daqiqa",
+        "weight": 0.641
+      },
+      {
+        "token": "juda qimmat",
+        "weight": 0.599
+      },
+      {
+        "token": "qo pol",
+        "weight": 0.556
+      },
+      {
+        "token": "pol",
+        "weight": 0.556
+      },
+      {
+        "token": "qimmat",
+        "weight": 0.551
+      },
+      {
+        "token": "juda yomon",
+        "weight": 0.533
+      },
+      {
+        "token": "yaxshi_emas",
+        "weight": 0.53
+      }
+    ],
+    "neutral": [
+      {
+        "token": "lekin",
+        "weight": 1.019
+      },
+      {
+        "token": "ammo",
+        "weight": 0.886
+      },
+      {
+        "token": "biroz",
+        "weight": 0.832
+      },
+      {
+        "token": "rtacha",
+        "weight": 0.785
+      },
+      {
+        "token": "faqat",
+        "weight": 0.77
+      },
+      {
+        "token": "yomon_emas",
+        "weight": 0.695
+      },
+      {
+        "token": "bo ladi",
+        "weight": 0.632
+      },
+      {
+        "token": "ladi",
+        "weight": 0.632
+      },
+      {
+        "token": "oddiy",
+        "weight": 0.533
+      },
+      {
+        "token": "sal",
+        "weight": 0.512
+      }
+    ],
+    "positive": [
+      {
+        "token": "juda",
+        "weight": 0.706
+      },
+      {
+        "token": "lo",
+        "weight": 0.669
+      },
+      {
+        "token": "keng",
+        "weight": 0.629
+      },
+      {
+        "token": "tez",
+        "weight": 0.616
+      },
+      {
+        "token": "zo",
+        "weight": 0.608
+      },
+      {
+        "token": "navbat_yo",
+        "weight": 0.561
+      },
+      {
+        "token": "kassada navbat_yo",
+        "weight": 0.561
+      },
+      {
+        "token": "sifati lo",
+        "weight": 0.502
+      },
+      {
+        "token": "sabzavotlar sifati",
+        "weight": 0.502
+      },
+      {
+        "token": "mahsulotlar yangi",
+        "weight": 0.498
+      }
+    ]
+  }
+}
